@@ -453,18 +453,20 @@ export class ShellWindow {
     }
 
     is_only_tiled_window(): boolean {
+        if (!this.ext.auto_tiler) return false;
+        
         const dominated_monitor = this.meta.get_monitor();
         const workspace = this.meta.get_workspace();
         if (!workspace) return true;
         const workspace_id = workspace.index();
 
         let count = 0;
-        for (const [, win] of this.ext.windows.iter()) {
+        for (const [entity, win] of this.ext.windows.iter()) {
             if (
                 win.meta.get_monitor() === dominated_monitor &&
                 win.meta.get_workspace()?.index() === workspace_id &&
                 !win.meta.minimized &&
-                this.ext.contains_tag(win.entity, Tags.Tiled)
+                this.ext.auto_tiler.attached.get(entity)
             ) {
                 count++;
                 if (count > 1) return false;
