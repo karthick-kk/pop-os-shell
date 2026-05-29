@@ -410,7 +410,8 @@ export class ShellWindow {
                 !this.meta.is_fullscreen() &&
                 !this.smart_gapped &&
                 !this.is_maximized() &&
-                !this.meta.minimized
+                !this.meta.minimized &&
+                !this.is_only_tiled_window()
             );
         };
 
@@ -449,6 +450,27 @@ export class ShellWindow {
 
     same_monitor() {
         return this.meta.get_monitor() === global.display.get_current_monitor();
+    }
+
+    is_only_tiled_window(): boolean {
+        const dominated_monitor = this.meta.get_monitor();
+        const workspace = this.meta.get_workspace();
+        if (!workspace) return true;
+        const workspace_id = workspace.index();
+
+        let count = 0;
+        for (const [, win] of this.ext.windows.iter()) {
+            if (
+                win.meta.get_monitor() === dominated_monitor &&
+                win.meta.get_workspace()?.index() === workspace_id &&
+                !win.meta.minimized &&
+                this.ext.contains_tag(win.entity, Tags.Tiled)
+            ) {
+                count++;
+                if (count > 1) return false;
+            }
+        }
+        return true;
     }
 
     /**
