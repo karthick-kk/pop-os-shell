@@ -909,10 +909,10 @@ export class Ext extends Ecs.System<ExtEvent> {
             ) {
                 if (prev.rect().contains(win.rect())) {
                     if (prev.is_maximized()) {
-                        prev.meta.unmaximize(Meta.MaximizeFlags.BOTH);
+                        utils.unmaximize(prev.meta);
                     }
                 } else if (prev.stack) {
-                    prev.meta.unmaximize(Meta.MaximizeFlags.BOTH);
+                    utils.unmaximize(prev.meta);
                     this.auto_tiler.forest.stacks.get(prev.stack)?.restack();
                 }
             }
@@ -970,6 +970,17 @@ export class Ext extends Ecs.System<ExtEvent> {
     hide_all_borders() {
         for (const win of this.windows.values()) {
             win.hide_border();
+        }
+    }
+
+    update_border_styles() {
+        const hint_color = this.settings.hint_color_rgba();
+        const border_radius = this.settings.active_hint_border_radius();
+        const style = `border-width: 4px; border-style: solid; border-color: ${hint_color}; border-radius: ${border_radius}px;`;
+        for (const win of this.windows.values()) {
+            if (win.border) {
+                win.border.set_style(style);
+            }
         }
     }
 
@@ -1034,7 +1045,7 @@ export class Ext extends Ecs.System<ExtEvent> {
                     compare.is_maximized() &&
                     win.entity[0] !== compare.entity[0]
                 ) {
-                    compare.meta.unmaximize(Meta.MaximizeFlags.BOTH);
+                    utils.unmaximize(compare.meta);
                 }
             }
         }
@@ -1258,9 +1269,7 @@ export class Ext extends Ecs.System<ExtEvent> {
 
             if (this.auto_tiler) {
                 if (this.is_floating(win)) {
-                    win.meta.unmaximize(Meta.MaximizeFlags.HORIZONTAL);
-                    win.meta.unmaximize(Meta.MaximizeFlags.VERTICAL);
-                    win.meta.unmaximize(Meta.MaximizeFlags.BOTH);
+                    utils.unmaximize(win.meta);
                 }
 
                 this.register(Events.window_move(this, win, rect));
@@ -1926,6 +1935,11 @@ export class Ext extends Ecs.System<ExtEvent> {
                     } else {
                         _hide_skip_taskbar_windows();
                     }
+                    break;
+                case 'hint-color-rgba':
+                case 'active-hint-border-radius':
+                    this.update_border_styles();
+                    break;
             }
         });
 
@@ -2711,7 +2725,11 @@ export default class PopShellExtension extends Extension {
         ext.keybindings.enable(ext.keybindings.global).enable(ext.keybindings.window_focus);
 
         if (ext.settings.tile_by_default()) {
-            ext.auto_tile_on();
+            // Delay auto-tiling to allow windows to fully initialize after login
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
+                if (ext) ext.auto_tile_on();
+                return GLib.SOURCE_REMOVE;
+            });
         }
     }
     disable() {

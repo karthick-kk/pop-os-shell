@@ -22,6 +22,21 @@
             <summary>Show title bars on windows with server-side decorations</summary>
         </key>
 
+        <key type="b" name="active-hint">
+            <default>true</default>
+            <summary>Show active window hint border</summary>
+        </key>
+
+        <key type="u" name="active-hint-border-radius">
+            <default>10</default>
+            <summary>Border radius of the active hint</summary>
+        </key>
+
+        <key type="s" name="hint-color-rgba">
+            <default>'rgba(251, 184, 108, 1)'</default>
+            <summary>Color of the active hint border</summary>
+        </key>
+
         <key type="b" name="show-skip-taskbar">
             <default>true</default>
             <summary>Handle minimized to tray windows</summary>

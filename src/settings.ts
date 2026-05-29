@@ -49,6 +49,9 @@ function settings_new_schema(schema: string): Settings {
 }
 
 const STACKING_WITH_MOUSE = 'stacking-with-mouse';
+const ACTIVE_HINT = 'active-hint';
+const ACTIVE_HINT_BORDER_RADIUS = 'active-hint-border-radius';
+const HINT_COLOR_RGBA = 'hint-color-rgba';
 const COLUMN_SIZE = 'column-size';
 const EDGE_TILING = 'edge-tiling';
 const FULLSCREEN_LAUNCHER = 'fullscreen-launcher';
@@ -75,6 +78,18 @@ export class ExtensionSettings {
 
     stacking_with_mouse(): boolean {
         return this.ext.get_boolean(STACKING_WITH_MOUSE);
+    }
+
+    active_hint(): boolean {
+        return this.ext.get_boolean(ACTIVE_HINT);
+    }
+
+    active_hint_border_radius(): number {
+        return this.ext.get_uint(ACTIVE_HINT_BORDER_RADIUS);
+    }
+
+    hint_color_rgba(): string {
+        return this.ext.get_string(HINT_COLOR_RGBA);
     }
 
     column_size(): number {
@@ -158,6 +173,18 @@ export class ExtensionSettings {
 
     set_stacking_with_mouse(set: boolean) {
         this.ext.set_boolean(STACKING_WITH_MOUSE, set);
+    }
+
+    set_active_hint(set: boolean) {
+        this.ext.set_boolean(ACTIVE_HINT, set);
+    }
+
+    set_active_hint_border_radius(set: number) {
+        this.ext.set_uint(ACTIVE_HINT_BORDER_RADIUS, set);
+    }
+
+    set_hint_color_rgba(set: string) {
+        this.ext.set_string(HINT_COLOR_RGBA, set);
     }
 
     set_column_size(size: number) {

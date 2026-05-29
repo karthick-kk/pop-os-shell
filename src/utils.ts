@@ -10,7 +10,20 @@ const { Ok, Err } = result;
 const { Error } = error;
 
 export function is_wayland(): boolean {
-    return Meta.is_wayland_compositor();
+    // Meta.is_wayland_compositor() was removed in GNOME 50
+    return (GLib as any).getenv('XDG_SESSION_TYPE') === 'wayland';
+}
+
+export function unmaximize(win: Meta.Window): void {
+    // GNOME 50+ removed the flags argument
+    const dominated = (win as any).unmaximize;
+    if (dominated.length === 0) {
+        // GNOME 50+: no arguments
+        dominated.call(win);
+    } else {
+        // GNOME 46-49: requires flags
+        dominated.call(win, Meta.MaximizeFlags.BOTH);
+    }
 }
 
 export function block_signal(object: GObject.Object, signal: SignalID) {

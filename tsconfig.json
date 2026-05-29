@@ -4,9 +4,9 @@
     "compilerOptions": {
         "target": "es2020",
         "strict": true,
+        "rootDir": "src",
         "outDir": "./target",
         "forceConsistentCasingInFileNames": true,
-        "downlevelIteration": true,
         "lib": [
             "es2020"
         ],

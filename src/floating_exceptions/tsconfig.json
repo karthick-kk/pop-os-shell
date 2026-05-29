@@ -3,9 +3,9 @@
     "compilerOptions": {
         "target": "es2015",
         // "strict": true,
+        "rootDir": "src",
         "outDir": "../../target/floating_exceptions",
         "forceConsistentCasingInFileNames": true,
-        "downlevelIteration": true,
         "lib": ["es2015"],
         "pretty": true,
         "removeComments": true,

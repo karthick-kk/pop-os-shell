@@ -153,6 +153,13 @@ export class AutoTiler {
             if (monitor) {
                 if (fork.is_toplevel && fork.smart_gapped && fork.right) {
                     fork.smart_gapped = false;
+                    
+                    // Reset smart_gapped on existing windows in the fork
+                    if (fork.left.inner.kind === 2) {
+                        const win = ext.windows.get(fork.left.inner.entity);
+                        if (win) win.smart_gapped = false;
+                    }
+                    
                     let rect = ext.monitor_work_area(fork.monitor);
 
                     rect.x += ext.gap_outer;

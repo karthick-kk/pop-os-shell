@@ -38,4 +38,8 @@ for src in $(find target -name '*.js'); do
     transpile
 done
 
+# Make executable scripts
+chmod +x _build/floating_exceptions/main.js 2>/dev/null || true
+chmod +x _build/color_dialog/main.js 2>/dev/null || true
+
 wait

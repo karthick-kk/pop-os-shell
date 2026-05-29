@@ -69,9 +69,7 @@ export class ShellWindow {
     // True if this window is currently smart-gapped
     smart_gapped: boolean = false;
 
-    border: null | St.Bin = new St.Bin({
-        style_class: 'pop-shell-active-hint pop-shell-border-normal',
-    });
+    border: null | St.Bin = null;
 
     prev_rect: null | Rectangular = null;
 
@@ -85,7 +83,7 @@ export class ShellWindow {
         xid_: new OnceCell(),
     };
 
-    private border_size = 0;
+    private border_size = 4;
 
     constructor(entity: Entity, window: Meta.Window, window_app: any, ext: Ext) {
         this.window_app = window_app;
@@ -93,6 +91,13 @@ export class ShellWindow {
         this.entity = entity;
         this.meta = window;
         this.ext = ext;
+
+        const hint_color = ext.settings.hint_color_rgba();
+        const border_radius = ext.settings.active_hint_border_radius();
+        this.border = new St.Bin({
+            style_class: 'pop-shell-active-hint pop-shell-border-normal',
+            style: `border-width: 4px; border-style: solid; border-color: ${hint_color}; border-radius: ${border_radius}px;`,
+        });
 
         this.known_workspace = this.workspace_id();
 
@@ -319,7 +324,7 @@ export class ShellWindow {
 
         if (actor) {
             if (this.is_maximized()) {
-                meta.unmaximize(Meta.MaximizeFlags.BOTH);
+                utils.unmaximize(meta);
             }
             actor.remove_all_transitions();
 
@@ -393,42 +398,43 @@ export class ShellWindow {
 
     show_border() {
         if (!this.border) return;
+        if (!this.ext.settings.active_hint()) return;
 
         this.restack();
-        if (true) {
-            let border = this.border;
+        let border = this.border;
 
-            const permitted = () => {
-                return (
-                    this.actor_exists() &&
-                    this.ext.focus_window() == this &&
-                    !this.meta.is_fullscreen() &&
-                    (!this.is_single_max_screen() || this.is_snap_edge()) &&
-                    !this.meta.minimized
-                );
-            };
+        const permitted = () => {
+            return (
+                this.actor_exists() &&
+                this.ext.focus_window() == this &&
+                !this.meta.is_fullscreen() &&
+                !this.smart_gapped &&
+                !this.is_maximized() &&
+                !this.meta.minimized
+            );
+        };
 
-            if (permitted()) {
-                if (this.meta.appears_focused) {
-                    border.show();
+        if (permitted()) {
+            border.show();
 
-                    // Focus will be re-applied to fix windows moving across workspaces
-                    let applications = 0;
+            // Focus will be re-applied to fix windows moving across workspaces
+            let applications = 0;
 
-                    // Ensure that the border is shown
-                    if (ACTIVE_HINT_SHOW_ID !== null) GLib.source_remove(ACTIVE_HINT_SHOW_ID);
-                    ACTIVE_HINT_SHOW_ID = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 600, () => {
-                        if ((applications > 4 && !this.same_workspace()) || !permitted()) {
-                            ACTIVE_HINT_SHOW_ID = null;
-                            return GLib.SOURCE_REMOVE;
-                        }
-
-                        applications += 1;
-                        border.show();
-                        return GLib.SOURCE_CONTINUE;
-                    });
+            // Ensure that the border is shown
+            if (ACTIVE_HINT_SHOW_ID !== null) GLib.source_remove(ACTIVE_HINT_SHOW_ID);
+            ACTIVE_HINT_SHOW_ID = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 600, () => {
+                if ((applications > 4 && !this.same_workspace()) || !permitted()) {
+                    ACTIVE_HINT_SHOW_ID = null;
+                    border.hide();
+                    return GLib.SOURCE_REMOVE;
                 }
-            }
+
+                applications += 1;
+                border.show();
+                return GLib.SOURCE_CONTINUE;
+            });
+        } else {
+            border.hide();
         }
     }
 
